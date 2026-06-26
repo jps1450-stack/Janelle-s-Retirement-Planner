@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f4e78" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Retirement Planner" />
+  <title>Janelle's Retirement Planner</title>
+  <style>
+    :root{
+      --blue:#1f4e78;
+      --blue2:#2f6f9f;
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#172033;
+      --muted:#667085;
+      --green:#1f8a5b;
+      --red:#b42318;
+      --amber:#b54708;
+      --border:#d9e2ec;
+      --shadow:0 8px 24px rgba(16,24,40,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      padding-bottom:90px;
+    }
+    header{
+      position:sticky;top:0;z-index:10;
+      padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+      background:linear-gradient(135deg,var(--blue),var(--blue2));
+      color:white;
+      box-shadow:0 2px 12px rgba(0,0,0,.14);
+    }
+    header h1{font-size:22px;margin:0 0 4px;font-weight:800}
+    header p{font-size:13px;margin:0;opacity:.9}
+    main{padding:16px;max-width:900px;margin:0 auto}
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-bottom:14px;
+    }
+    .hero{
+      background:linear-gradient(135deg,#ffffff,#eef7ff);
+      border:1px solid #cfe3f7;
+    }
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{
+      background:#f8fafc;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+    }
+    .metric .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .metric .value{font-size:20px;font-weight:800}
+    .metric .small{font-size:12px;color:var(--muted);margin-top:4px}
+    h2{font-size:18px;margin:0 0 12px}
+    h3{font-size:15px;margin:16px 0 8px;color:#344054}
+    label{display:block;font-size:13px;color:#344054;margin:12px 0 6px}
+    input,select{
+      width:100%;
+      font-size:16px;
+      border:1px solid #cbd5e1;
+      border-radius:12px;
+      padding:11px 12px;
+      background:white;
+      color:var(--text);
+    }
+    input:focus,select:focus{outline:2px solid #9dd3ff;border-color:#5fa8d3}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{
+      border:0;border-radius:14px;
+      padding:12px 14px;
+      background:var(--blue);
+      color:white;
+      font-size:15px;font-weight:700;
+      cursor:pointer;
+    }
+    button.secondary{background:#eef2f6;color:#1f2937;border:1px solid #d0d5dd}
+    button.danger{background:#fee4e2;color:#912018;border:1px solid #fecdca}
+    .tabs{
+      position:fixed;bottom:0;left:0;right:0;z-index:20;
+      display:flex;gap:4px;justify-content:space-around;
+      padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.95);
+      border-top:1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .tab{
+      flex:1;text-align:center;
+      font-size:11px;color:#475467;
+      padding:8px 4px;border-radius:12px;
+    }
+    .tab.active{background:#e7f1fb;color:var(--blue);font-weight:800}
+    .page{display:none}
+    .page.active{display:block}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:8px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+    th:first-child,td:first-child{text-align:left}
+    th{color:#475467;font-weight:800;background:#f8fafc}
+    .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+    .pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}
+    .pill.good{background:#dcfae6;color:#067647}
+    .pill.warn{background:#fef0c7;color:#93370d}
+    .pill.bad{background:#fee4e2;color:#912018}
+    .note{font-size:13px;color:var(--muted);line-height:1.45}
+    canvas{width:100%;height:210px;background:#fff;border-radius:14px;border:1px solid var(--border)}
+    .scenario-card{border-left:5px solid var(--blue)}
+    .low{border-left-color:#b54708}
+    .mid{border-left-color:#1f8a5b}
+    .high{border-left-color:#2e90fa}
+    .footer-note{font-size:12px;color:#667085;margin-top:12px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Janelle's Retirement Planner</h1>
+  <p>Cash bucket + super + ETF projection</p>
+</header>
+
+<main>
+  <section id="dashboard" class="page active">
+    <div class="card hero">
+      <h2>Retirement snapshot</h2>
+      <div class="grid">
+        <div class="metric"><div class="label">Starting assets</div><div class="value" id="startAssets">$0</div><div class="small">Super + cash + ETFs</div></div>
+        <div class="metric"><div class="label">Starting income</div><div class="value" id="startIncome">$0/wk</div><div class="small">Indexed by inflation</div></div>
+        <div class="metric"><div class="label">Super after NCC</div><div class="value" id="startSuper">$0</div></div>
+        <div class="metric"><div class="label">Cash after sale</div><div class="value" id="startCash">$0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Assets remaining</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Scenario</th><th>Age 85</th><th>Age 90</th><th>Age 95</th></tr></thead>
+          <tbody id="summaryRows"></tbody>
+        </table>
+      </div>
+      <p class="footer-note">Low return is the most conservative scenario. It assumes lower super returns every year, which is useful for stress testing.</p>
+    </div>
+
+    <div class="card">
+      <h2>Medium return chart</h2>
+      <canvas id="assetChart" width="800" height="380"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>Quick interpretation</h2>
+      <p class="note" id="interpretation"></p>
+    </div>
+  </section>
+
+  <section id="inputs" class="page">
+    <div class="card">
+      <h2>Key inputs</h2>
+      <div class="row">
+        <div><label>DOB</label><input id="dob" value="04/04/1967"></div>
+        <div><label>Retirement age</label><input id="retAge" type="number" value="60"></div>
+      </div>
+      <div class="row">
+        <div><label>End age</label><input id="endAge" type="number" value="95"></div>
+        <div><label>Weekly income</label><input id="weeklyIncome" type="number" value="1400"></div>
+      </div>
+      <div class="row">
+        <div><label>Inflation %</label><input id="inflation" type="number" step="0.1" value="2.5"></div>
+        <div><label>Cash return %</label><input id="cashReturn" type="number" step="0.1" value="4.0"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Starting balances after property sale</h2>
+      <label>Super before property contribution</label><input id="superBefore" type="number" value="700000">
+      <label>ETF balance</label><input id="etfBalance" type="number" value="100000">
+      <label>Net cash received from investment property</label><input id="propertyNet" type="number" value="700000">
+      <label>Immediate NCC to super</label><input id="nccInitial" type="number" value="390000">
+      <div class="metric" style="margin-top:12px"><div class="label">Cash retained after immediate NCC</div><div class="value" id="cashRetainedCalc">$0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Cash bucket</h2>
+      <div class="row">
+        <div><label>Minimum cash buffer</label><input id="cashMin" type="number" value="150000"></div>
+        <div><label>Target cash buffer</label><input id="cashTarget" type="number" value="200000"></div>
+      </div>
+      <p class="note">Cash pays your income first. If cash falls below the minimum buffer, super tops it back up to the target buffer.</p>
+    </div>
+
+    <div class="card">
+      <h2>Returns</h2>
+      <div class="row">
+        <div><label>Low super return %</label><input id="lowReturn" type="number" step="0.1" value="4.0"></div>
+        <div><label>Medium super return %</label><input id="medReturn" type="number" step="0.1" value="6.0"></div>
+      </div>
+      <div class="row">
+        <div><label>High super return %</label><input id="highReturn" type="number" step="0.1" value="8.0"></div>
+        <div><label>ETF return %</label><input id="etfReturn" type="number" step="0.1" value="6.0"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Future NCC contributions</h2>
+      <div class="row">
+        <div><label>NCC at age 61</label><input id="ncc61" type="number" value="120000"></div>
+        <div><label>NCC at age 62</label><input id="ncc62" type="number" value="120000"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Optional pension estimate</h2>
+      <div class="row">
+        <div><label>Pension start age</label><input id="pensionAge" type="number" value="80"></div>
+        <div><label>Pension per year</label><input id="pensionAmount" type="number" value="0"></div>
+      </div>
+      <p class="note">This is manual for now. You can enter an estimated pension amount later if you want to test the effect.</p>
+    </div>
+
+    <div class="card">
+      <button onclick="saveInputs()">Save changes</button>
+      <button class="secondary" onclick="resetDefaults()" style="margin-top:8px;width:100%">Reset defaults</button>
+    </div>
+  </section>
+
+  <section id="lumpsums" class="page">
+    <div class="card">
+      <h2>Lump sum withdrawals from super</h2>
+      <p class="note">Enter the age and amount for up to four lump sums. Examples: car, home repairs, travel, helping family.</p>
+      <div class="row"><div><label>Lump sum 1 age</label><input id="lsAge1" type="number"></div><div><label>Amount</label><input id="lsAmt1" type="number" value="0"></div></div>
+      <div class="row"><div><label>Lump sum 2 age</label><input id="lsAge2" type="number"></div><div><label>Amount</label><input id="lsAmt2" type="number" value="0"></div></div>
+      <div class="row"><div><label>Lump sum 3 age</label><input id="lsAge3" type="number"></div><div><label>Amount</label><input id="lsAmt3" type="number" value="0"></div></div>
+      <div class="row"><div><label>Lump sum 4 age</label><input id="lsAge4" type="number"></div><div><label>Amount</label><input id="lsAmt4" type="number" value="0"></div></div>
+      <button onclick="saveInputs()" style="margin-top:14px">Save lump sums</button>
+    </div>
+  </section>
+
+  <section id="projection" class="page">
+    <div class="card">
+      <h2>Projection table</h2>
+      <label>Scenario</label>
+      <select id="scenarioSelect" onchange="renderAll()">
+        <option value="low">Low Return</option>
+        <option value="medium" selected>Medium Return</option>
+        <option value="high">High Return</option>
+      </select>
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>Age</th><th>Income</th><th>Super</th><th>Cash</th><th>ETF</th><th>Total</th></tr></thead>
+          <tbody id="projectionRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="page">
+    <div class="card">
+      <h2>How it works</h2>
+      <p class="note">
+        This planner starts after the investment property sale and after the immediate $390,000 non-concessional contribution.
+        It separates super, cash and ETFs. Cash pays income first. If cash drops below your chosen buffer, super tops it up.
+        ETFs stay invested unless super and cash are not enough.
+      </p>
+      <p class="note">
+        This is a planning tool only and not personal financial advice. The results depend heavily on the assumptions you enter.
+      </p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <div class="tab active" data-page="dashboard">Home</div>
+  <div class="tab" data-page="inputs">Inputs</div>
+  <div class="tab" data-page="lumpsums">Lump Sums</div>
+  <div class="tab" data-page="projection">Projection</div>
+  <div class="tab" data-page="about">About</div>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => (isFinite(n)? n:0).toLocaleString('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0});
+const pct = n => Number(n)/100;
+
+const defaults = {
+  dob:"04/04/1967", retAge:60, endAge:95, weeklyIncome:1400, inflation:2.5, cashReturn:4,
+  superBefore:700000, etfBalance:100000, propertyNet:700000, nccInitial:390000,
+  cashMin:150000, cashTarget:200000,
+  lowReturn:4, medReturn:6, highReturn:8, etfReturn:6,
+  ncc61:120000, ncc62:120000, pensionAge:80, pensionAmount:0,
+  lsAge1:"", lsAmt1:0, lsAge2:"", lsAmt2:0, lsAge3:"", lsAmt3:0, lsAge4:"", lsAmt4:0
+};
+
+function load(){
+  const saved = JSON.parse(localStorage.getItem("janellePlanner") || "{}");
+  const data = {...defaults, ...saved};
+  Object.keys(defaults).forEach(k => { if($(k)) $(k).value = data[k]; });
+}
+function gather(){
+  const data = {};
+  Object.keys(defaults).forEach(k => {
+    if(!$(k)) return;
+    const v = $(k).value;
+    data[k] = (k==="dob" || k.startsWith("lsAge")) ? v : Number(v || 0);
+  });
+  return data;
+}
+function saveInputs(){
+  localStorage.setItem("janellePlanner", JSON.stringify(gather()));
+  renderAll();
+}
+function resetDefaults(){
+  localStorage.removeItem("janellePlanner");
+  load(); renderAll();
+}
+function lumpForAge(data, age){
+  let total = 0;
+  for(let i=1;i<=4;i++){
+    if(Number(data["lsAge"+i]) === age) total += Number(data["lsAmt"+i]||0);
+  }
+  return total;
+}
+function project(scenario){
+  const d = gather();
+  const ret = scenario==="low" ? pct(d.lowReturn) : scenario==="high" ? pct(d.highReturn) : pct(d.medReturn);
+  const etfRet = pct(d.etfReturn);
+  const cashRet = pct(d.cashReturn);
+  const inf = pct(d.inflation);
+  let superBal = d.superBefore + d.nccInitial;
+  let cash = Math.max(d.propertyNet - d.nccInitial, 0);
+  let etf = d.etfBalance;
+  let income = d.weeklyIncome * 52;
+  const rows = [];
+  for(let age=d.retAge; age<=d.endAge; age++){
+    const pension = age >= d.pensionAge ? d.pensionAmount : 0;
+    const netNeed = Math.max(income - pension, 0);
+    const superEarn = superBal * ret;
+    const cashEarn = cash * cashRet;
+    const etfEarn = etf * etfRet;
+    superBal += superEarn;
+    cash += cashEarn;
+    etf += etfEarn;
+
+    let ncc = 0;
+    if(age === 61) ncc += d.ncc61;
+    if(age === 62) ncc += d.ncc62;
+    const nccPaid = Math.min(ncc, cash);
+    cash -= nccPaid;
+    superBal += nccPaid;
+
+    const spendFromCash = Math.min(netNeed, cash);
+    cash -= spendFromCash;
+    let remainingNeed = netNeed - spendFromCash;
+
+    if(cash < d.cashMin && superBal > 0){
+      const topUpWanted = Math.max(d.cashTarget - cash, 0);
+      const topUp = Math.min(topUpWanted, superBal);
+      superBal -= topUp;
+      cash += topUp;
+    }
+
+    if(remainingNeed > 0 && superBal > 0){
+      const fromSuper = Math.min(remainingNeed, superBal);
+      superBal -= fromSuper;
+      remainingNeed -= fromSuper;
+    }
+    if(remainingNeed > 0 && etf > 0){
+      const fromEtf = Math.min(remainingNeed, etf);
+      etf -= fromEtf;
+      remainingNeed -= fromEtf;
+    }
+
+    const lump = lumpForAge(d, age);
+    if(lump > 0){
+      const fromSuper = Math.min(lump, superBal);
+      superBal -= fromSuper;
+      let lumpRemain = lump - fromSuper;
+      if(lumpRemain > 0){
+        const fromCash = Math.min(lumpRemain, cash);
+        cash -= fromCash;
+        lumpRemain -= fromCash;
+      }
+      if(lumpRemain > 0){
+        const fromEtf = Math.min(lumpRemain, etf);
+        etf -= fromEtf;
+      }
+    }
+
+    rows.push({age, income, pension, superBal:Math.max(superBal,0), cash:Math.max(cash,0), etf:Math.max(etf,0), total:Math.max(superBal,0)+Math.max(cash,0)+Math.max(etf,0)});
+    income *= (1+inf);
+  }
+  return rows;
+}
+function byAge(rows, age){
+  return rows.find(r => r.age === age)?.total || 0;
+}
+function renderDashboard(){
+  const d = gather();
+  const startSuper = d.superBefore + d.nccInitial;
+  const startCash = Math.max(d.propertyNet - d.nccInitial,0);
+  $("startAssets").textContent = money(startSuper + startCash + d.etfBalance);
+  $("startIncome").textContent = money(d.weeklyIncome).replace(".00","") + "/wk";
+  $("startSuper").textContent = money(startSuper);
+  $("startCash").textContent = money(startCash);
+  $("cashRetainedCalc").textContent = money(startCash);
+
+  const scenarios = [
+    ["Low Return", project("low"), "low"],
+    ["Medium Return", project("medium"), "mid"],
+    ["High Return", project("high"), "high"]
+  ];
+  $("summaryRows").innerHTML = scenarios.map(([name, rows, cls]) =>
+    `<tr><td><span class="pill ${cls==='low'?'warn':cls==='mid'?'good':'good'}">${name}</span></td><td>${money(byAge(rows,85))}</td><td>${money(byAge(rows,90))}</td><td>${money(byAge(rows,95))}</td></tr>`
+  ).join("");
+
+  const low85 = byAge(scenarios[0][1],85);
+  const low95 = byAge(scenarios[0][1],95);
+  $("interpretation").innerHTML = low85 > 0
+    ? `On the low return scenario, the planner currently shows around <b>${money(low85)}</b> remaining at age 85. ${low95>0 ? `It also shows money remaining at 95, which is a stronger result.` : `By age 95 the low return scenario becomes tight, so the pension, spending flexibility, or better returns would matter.`}`
+    : `The low return scenario runs out before age 85 under the current assumptions. Try reducing spending, increasing proceeds, or adding pension income.`;
+  drawChart(project("medium"));
+}
+function renderProjection(){
+  const scenario = $("scenarioSelect").value;
+  const rows = project(scenario);
+  $("projectionRows").innerHTML = rows.map(r =>
+    `<tr><td>${r.age}</td><td>${money(r.income)}</td><td>${money(r.superBal)}</td><td>${money(r.cash)}</td><td>${money(r.etf)}</td><td>${money(r.total)}</td></tr>`
+  ).join("");
+}
+function drawChart(rows){
+  const canvas = $("assetChart"); if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+  const pad=48;
+  const max = Math.max(...rows.map(r=>r.total),1);
+  const minAge = rows[0].age, maxAge = rows[rows.length-1].age;
+  ctx.strokeStyle="#d0d5dd"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(pad, h-pad); ctx.lineTo(w-pad, h-pad); ctx.lineTo(w-pad, pad); ctx.stroke();
+  ctx.fillStyle="#667085"; ctx.font="24px -apple-system";
+  ctx.fillText(money(max), pad, 30);
+  ctx.fillText("Age "+minAge, pad, h-12);
+  ctx.fillText("Age "+maxAge, w-pad-85, h-12);
+  ctx.strokeStyle="#1f4e78"; ctx.lineWidth=5; ctx.beginPath();
+  rows.forEach((r,i)=>{
+    const x = pad + (r.age-minAge)/(maxAge-minAge)*(w-2*pad);
+    const y = h-pad - (r.total/max)*(h-2*pad);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+}
+function renderAll(){
+  saveInputsSilent();
+  renderDashboard();
+  renderProjection();
+}
+function saveInputsSilent(){
+  localStorage.setItem("janellePlanner", JSON.stringify(gather()));
+}
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    $(t.dataset.page).classList.add("active");
+    renderAll();
+  })
+});
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input", renderAll));
+load(); renderAll();
+</script>
+</body>
+</html>
