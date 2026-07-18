@@ -1,9 +1,10 @@
 {
   "name": "Janelle's Retirement Planner",
   "short_name": "Retirement",
-  "start_url": "./index.html",
+  "description": "Janelle's personalised retirement cashflow planner",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7fb",
-  "theme_color": "#1f4e78",
-  "icons": []
+  "theme_color": "#1f4e78"
 }

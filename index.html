@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Retirement Planner" />
+  <link rel="manifest" href="manifest.json" />
   <title>Janelle's Retirement Planner</title>
   <style>
     :root{
@@ -210,9 +211,10 @@
     <div class="card">
       <h2>Future NCC contributions</h2>
       <div class="row">
-        <div><label>NCC at age 61</label><input id="ncc61" type="number" value="120000"></div>
-        <div><label>NCC at age 62</label><input id="ncc62" type="number" value="120000"></div>
+        <div><label>NCC at age 61</label><input id="ncc61" type="number" value="130000"></div>
+        <div><label>NCC at age 62</label><input id="ncc62" type="number" value="130000"></div>
       </div>
+      <label>NCC at age 63</label><input id="ncc63" type="number" value="0">
     </div>
 
     <div class="card">
@@ -264,7 +266,7 @@
     <div class="card">
       <h2>How it works</h2>
       <p class="note">
-        This planner starts after the investment property sale and after the immediate $390,000 non-concessional contribution.
+        This planner starts after the investment property sale and after the immediate non-concessional contribution. It also includes editable NCC amounts at ages 61, 62 and 63.
         It separates super, cash and ETFs. Cash pays income first. If cash drops below your chosen buffer, super tops it up.
         ETFs stay invested unless super and cash are not enough.
       </p>
@@ -293,7 +295,7 @@ const defaults = {
   superBefore:700000, etfBalance:100000, propertyNet:700000, nccInitial:390000,
   cashMin:150000, cashTarget:200000,
   lowReturn:4, medReturn:6, highReturn:8, etfReturn:6,
-  ncc61:120000, ncc62:120000, pensionAge:80, pensionAmount:0,
+  ncc61:130000, ncc62:130000, ncc63:0, pensionAge:80, pensionAmount:0,
   lsAge1:"", lsAmt1:0, lsAge2:"", lsAmt2:0, lsAge3:"", lsAmt3:0, lsAge4:"", lsAmt4:0
 };
 
@@ -350,6 +352,7 @@ function project(scenario){
     let ncc = 0;
     if(age === 61) ncc += d.ncc61;
     if(age === 62) ncc += d.ncc62;
+    if(age === 63) ncc += d.ncc63;
     const nccPaid = Math.min(ncc, cash);
     cash -= nccPaid;
     superBal += nccPaid;
